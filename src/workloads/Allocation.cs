@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Runtime.CompilerServices;
 using BenchmarkDotNet.Attributes;
 
 namespace DotnetBenchmarks;
@@ -37,17 +38,20 @@ public class ScratchBuffers
         return sum;
     }
 
-    /// <summary>stackalloc — the buffer lives and dies on the stack.</summary>
+    /// <summary>stackalloc inside a helper method — the frame (and the buffer) is reclaimed on every return. Never stackalloc directly in a loop: the stack only unwinds at method exit.</summary>
     [Benchmark]
     public int Stackalloc_span()
     {
         var sum = 0;
-        for (var i = 0; i < 1_000; i++)
-        {
-            Span<byte> buf = stackalloc byte[4096];
-            buf[0] = (byte)i;
-            sum += buf[0];
-        }
+        for (var i = 0; i < 1_000; i++) sum += UseScratch(i);
         return sum;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int UseScratch(int i)
+    {
+        Span<byte> buf = stackalloc byte[4096];
+        buf[0] = (byte)i;
+        return buf[0];
     }
 }
