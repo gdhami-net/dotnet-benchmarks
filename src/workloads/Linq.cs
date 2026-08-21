@@ -3,6 +3,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Sum 10,000 order totals: for vs foreach vs LINQ vs a span loop — the eternal argument, measured.</summary>
+/// <remarks>Loops and LINQ are not rivals on cold paths - but in a hot loop, LINQ's delegate per element costs real time. Extract to an array/span when a loop shows up in a profile.</remarks>
 [MemoryDiagnoser]
 public class SumTotals
 {
@@ -49,6 +50,7 @@ public class SumTotals
 }
 
 /// <summary>Count orders per customer: GroupBy vs .NET 9's CountBy vs a manual dictionary.</summary>
+/// <remarks>GroupBy materializes every group just to count them. CountBy (or a manual dictionary of counters) does one pass with a fraction of the allocations.</remarks>
 [MemoryDiagnoser]
 public class CountPerCustomer
 {

@@ -4,6 +4,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Await 10,000 already-completed operations: Task vs ValueTask — the overhead argument, measured.</summary>
+/// <remarks>ValueTask pays off when a method usually completes synchronously (caches, buffered readers). If the result is usually awaited across threads or stored, plain Task stays simpler and safe.</remarks>
 [MemoryDiagnoser]
 public class AwaitOverhead
 {
@@ -30,6 +31,7 @@ public class AwaitOverhead
 }
 
 /// <summary>Push 10,000 items through a Channel and read them back: unbounded vs bounded.</summary>
+/// <remarks>Bounded channels cost a little more per item - that's the price of backpressure, and on a real queue you almost always want it. Unbounded means your memory is the backpressure.</remarks>
 [MemoryDiagnoser]
 public class ChannelThroughput
 {

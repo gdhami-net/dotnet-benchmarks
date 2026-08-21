@@ -6,6 +6,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Parse 10,000 integers: Parse vs TryParse vs Utf8Parser straight off bytes.</summary>
+/// <remarks>TryParse costs nothing over Parse - use it everywhere input can be wrong. Parsing straight from UTF-8 bytes skips the string entirely when you own the wire format.</remarks>
 [MemoryDiagnoser]
 public class ParseIntegers
 {
@@ -51,6 +52,7 @@ public class ParseIntegers
 }
 
 /// <summary>Parse 10,000 timestamps: culture-hunting DateTime.Parse vs ParseExact vs TryParseExact.</summary>
+/// <remarks>If you know the format, say so: ParseExact skips the format-guessing dance. DateTime.Parse is for genuinely unknown input, not for your own logs.</remarks>
 [MemoryDiagnoser]
 public class ParseTimestamps
 {

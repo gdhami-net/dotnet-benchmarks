@@ -5,6 +5,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Hash the same payload: cryptographic SHA-256 vs the non-cryptographic XxHash family — pick by threat model, know the cost.</summary>
+/// <remarks>Pick by threat model, not speed: content addressing and checksums can take XxHash3's 10x win; anything security-relevant stays SHA-256 - which is already hardware-fast.</remarks>
 [MemoryDiagnoser]
 public class HashPayload
 {
@@ -34,6 +35,7 @@ public class HashPayload
 }
 
 /// <summary>Make 1,000 ids: random Guid v4 vs .NET 9's time-ordered v7 — v7 exists so your database index stops fragmenting.</summary>
+/// <remarks>Guid.CreateVersion7 costs a whisker more to create and saves you from fragmented clustered indexes forever. For database keys, v7 is the new default.</remarks>
 [MemoryDiagnoser]
 public class MakeIds
 {

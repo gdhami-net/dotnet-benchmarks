@@ -5,6 +5,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Build a 1,000-line CSV report four ways — including the naive += loop everyone writes first.</summary>
+/// <remarks>Never build strings with += in a loop - it recopies everything each pass. StringBuilder for incremental building; Join/interpolation is fine for one-shot projections.</remarks>
 [MemoryDiagnoser]
 public class BuildReport
 {
@@ -40,6 +41,7 @@ public class BuildReport
 }
 
 /// <summary>Find delimiter characters in a haystack: classic IndexOfAny vs .NET 8+ SearchValues vs a manual loop.</summary>
+/// <remarks>If you scan for a set of characters on a hot path, SearchValues is the single cheapest upgrade in modern .NET - create it once as a static, then forget it.</remarks>
 [MemoryDiagnoser]
 public class FindDelimiters
 {

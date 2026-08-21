@@ -5,6 +5,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>Look up 1,000 keys that EXIST: Dictionary vs FrozenDictionary vs ImmutableDictionary vs binary search over a sorted array.</summary>
+/// <remarks>Build-once, read-forever dictionaries should be FrozenDictionary. Never use ImmutableDictionary for read performance - it's a versioning structure, not a fast map.</remarks>
 [MemoryDiagnoser]
 public class LookupHit
 {
@@ -71,6 +72,7 @@ public class LookupHit
 }
 
 /// <summary>The "what if" twin: the same four lookups when every key is ABSENT — miss cost is what degrades under attack or bad data.</summary>
+/// <remarks>Check the miss cost, not just the hit cost - bad input and attacks are all misses. The ranking holds: frozen fastest, immutable slowest.</remarks>
 [MemoryDiagnoser]
 public class LookupMiss
 {

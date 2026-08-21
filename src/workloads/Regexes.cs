@@ -4,6 +4,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>The same email pattern over 5,000 mixed lines: interpreted vs Compiled vs source-generated regex.</summary>
+/// <remarks>A static [GeneratedRegex] is the right default: compiled-class speed, no startup JIT cost, AOT-compatible. Never new up a Regex per call.</remarks>
 [MemoryDiagnoser]
 public partial class EmailMatching
 {

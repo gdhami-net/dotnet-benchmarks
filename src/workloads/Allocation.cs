@@ -5,6 +5,7 @@ using BenchmarkDotNet.Attributes;
 namespace DotnetBenchmarks;
 
 /// <summary>A 4 KB scratch buffer, 1,000 times: new array vs ArrayPool vs stackalloc.</summary>
+/// <remarks>Temporary buffers in hot paths: stackalloc for small fixed sizes, ArrayPool for anything bigger or variable. A fresh new byte[] per call is a GC tax with no upside.</remarks>
 [MemoryDiagnoser]
 public class ScratchBuffers
 {
