@@ -7,13 +7,21 @@ param(
     [int]$Repeat = 1,
     [switch]$SkipGate,
     [string]$Filter = '*',
-    [string]$Tag = 'suite-v3'
+    [string]$Tag = 'suite-v3',
+    [switch]$OnlyIfNeeded
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 $sdk = (dotnet --version).Trim()
 Write-Host "SDK $sdk · $Repeat run(s) · filter $Filter"
+
+if ($OnlyIfNeeded) {
+    $have = @(Get-ChildItem results -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "sdk$([regex]::Escape($sdk))-$([regex]::Escape($Tag))-run\d+$" }).Count
+    if ($have -ge $Repeat) { Write-Host "Nothing to do: $have quiet run(s) already recorded for SDK $sdk ($Tag)."; exit 0 }
+    Write-Host "$have of $Repeat runs recorded for SDK $sdk — running the rest."
+    $Repeat = $Repeat - $have
+}
 
 if (-not $SkipGate) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File scripts\quiet-gate.ps1

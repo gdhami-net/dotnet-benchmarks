@@ -7,6 +7,6 @@ $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
     -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$root\run.ps1`" -Repeat 3" `
     -WorkingDirectory $root
 $trigger = New-ScheduledTaskTrigger -Daily -At 3am
-$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries:$false -StopIfGoingOnBatteries -RunOnlyIfIdle:$false -ExecutionTimeLimit (New-TimeSpan -Hours 8)
+$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries:$false -StopIfGoingOnBatteries -RunOnlyIfIdle:$false -WakeToRun -ExecutionTimeLimit (New-TimeSpan -Hours 8)
 Register-ScheduledTask -TaskName 'dotnet-benchmarks nightly' -Action $action -Trigger $trigger -Settings $settings -Description 'Quiet-gated benchmark ledger run (gdhami-net/dotnet-benchmarks)'
 Write-Host "Registered. The gate decides each night whether the machine is quiet enough to measure."
