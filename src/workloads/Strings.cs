@@ -41,7 +41,7 @@ public class BuildReport
 }
 
 /// <summary>Find delimiter characters in a haystack: classic IndexOfAny vs .NET 8+ SearchValues vs a manual loop.</summary>
-/// <remarks>If you scan for a set of characters on a hot path, SearchValues is the single cheapest upgrade in modern .NET - create it once as a static, then forget it.</remarks>
+/// <remarks>IndexOfAny with a small char set is already vectorized in modern .NET - SearchValues matches it here and pulls ahead as the set grows or matches get rarer. The hand-written loop is the only clear loser; either vectorized API halves it.</remarks>
 [MemoryDiagnoser]
 public class FindDelimiters
 {
