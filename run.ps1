@@ -1,4 +1,4 @@
-# run.ps1 — the one-command protocol. Never pushes.
+# run.ps1 - the one-command protocol. Never pushes.
 #   .\run.ps1                 one run, gated
 #   .\run.ps1 -Repeat 3       three back-to-back runs (the site publishes the median)
 #   .\run.ps1 -SkipGate       development only; such runs are tagged "dev" and never published
@@ -14,12 +14,13 @@ $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
 $sdk = (dotnet --version).Trim()
-Write-Host "SDK $sdk · $Repeat run(s) · filter $Filter"
+Write-Host "SDK $sdk | $Repeat run(s) | filter $Filter"
 
 if ($OnlyIfNeeded) {
-    $have = @(Get-ChildItem results -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match "sdk$([regex]::Escape($sdk))-$([regex]::Escape($Tag))-run\d+$" }).Count
+    $pattern = 'sdk' + [regex]::Escape($sdk) + '-' + [regex]::Escape($Tag) + '-run\d+$'
+    $have = @(Get-ChildItem results -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $pattern }).Count
     if ($have -ge $Repeat) { Write-Host "Nothing to do: $have quiet run(s) already recorded for SDK $sdk ($Tag)."; exit 0 }
-    Write-Host "$have of $Repeat runs recorded for SDK $sdk — running the rest."
+    Write-Host "$have of $Repeat runs recorded for SDK $sdk - running the rest."
     $Repeat = $Repeat - $have
 }
 

@@ -4,7 +4,7 @@
 # Remove with:  Unregister-ScheduledTask -TaskName 'dotnet-benchmarks nightly'
 $root = Split-Path -Parent $PSScriptRoot
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$root\run.ps1`" -Repeat 3" `
+    -Argument "-NoProfile -ExecutionPolicy Bypass -File `"$root\run.ps1`" -Repeat 3 -OnlyIfNeeded" `
     -WorkingDirectory $root
 $trigger = New-ScheduledTaskTrigger -Daily -At 3am
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries:$false -StopIfGoingOnBatteries -RunOnlyIfIdle:$false -WakeToRun -ExecutionTimeLimit (New-TimeSpan -Hours 8)
